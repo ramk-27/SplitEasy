@@ -1,9 +1,9 @@
-# SplitEasy — shared expenses and Settle Up
+﻿# SplitEasy — shared expenses and Settle Up
 
 A MERN app for sharing costs across a group. Add registered friends or manual participants, record who paid, and see the payments that bring everyone back to zero. Built for the CodGen Week 4 project.
 
-**Live app** — pending Vercel deployment  
-**Backend health** — pending Render deployment
+**Live App** — [Open SplitEasy](https://split-easy-mu.vercel.app/)  
+**Backend Health** — [Check API](https://spliteasy-t8y0.onrender.com/api/health)
 
 ## Run locally on Windows
 
@@ -53,6 +53,7 @@ Register a test account with display name Aman. Create Weekend trip, then add Ri
 2. On Render create a Node web service with root backend, build npm ci, start npm start, health path /api/health. Set MONGO_URI, JWT_SECRET, NODE_ENV=production and CLIENT_URL to the exact Vercel origin. Use the service-provided port. Allow the service's outbound addresses in Atlas and use a dedicated database user.
 3. On Vercel select the repo root and Vite, build npm run build, output dist. Set VITE_API_URL to the Render origin without /api. Redeploy after changing build variables. Update CLIENT_URL on Render to match your final production URL. Only that origin is configured for browser CORS.
 4. Confirm /api/health, login, a new group, two accounts, CRUD and the sample payments on the hosted site. A sleeping free backend can take about a minute to wake up.
-5. Replace the pending links above. Submit the Vercel link, Render /api/health link and GitHub repository URL using the form in the Week 4 email.
+
 
 See [demo guide](docs/DEMO.md) for the walkthrough.
+
