@@ -1,210 +1,58 @@
-# SplitEasy — Expense Splitting & Settlement Manager
+# SplitEasy — shared expenses and Settle Up
 
-SplitEasy is a full-stack expense management application built with **React, Vite, Node.js, Express, and MongoDB Atlas**. It helps users record shared expenses, review spending, manage group members, and track settlement suggestions.
+A MERN app for sharing costs across a group. Add registered friends or manual participants, record who paid, and see the payments that bring everyone back to zero. Built for the CodGen Week 4 project.
 
-> Project status: Core expense CRUD, MongoDB persistence, analytics, and local multi-tab checks have been tested manually. Some client-side information (such as members and settlement state) currently uses browser localStorage. The app should not yet be described as a fully multi-user or production-ready service.
+**Live app** — pending Vercel deployment  
+**Backend health** — pending Render deployment
 
-## Features
+## Run locally on Windows
 
-- Dashboard with expense and monthly spending summaries
-- Add, edit, and delete expenses
-- Expense categories: Food, Travel, Shopping, Rent, Entertainment, Other
-- Record payer, date, amount, and optional notes
-- Expense search and filters
-- Expense analytics and category/monthly summaries
-- Monthly budget tracking and reports
-- CSV export
-- Group member management
-- Member balances and settlement suggestions
-- Mark settlements as paid
-- Dark and light themes
-- Responsive interface
-- MongoDB-backed expense persistence through a REST API
+Use Node.js 24 and npm. The React app is at the repository root. The Express app is in backend. Open two PowerShell terminals in this folder.
 
-## Tech stack
+1. Copy your existing backend .env privately into backend, or copy backend/.env.example to backend/.env and fill it in. Use a separate test database for demos. MONGO_URI must point to a MongoDB replica set (Atlas supports the invitation transactions). Use a random JWT_SECRET of at least 64 characters. Set CLIENT_URL to http://localhost:5173 with no trailing slash. Leave PORT as 5000 locally. Never commit credentials.
+2. In terminal one run the following commands.
 
-| Layer | Technologies |
-|---|---|
-| Frontend | React, Vite, JavaScript, CSS |
-| Backend | Node.js, Express |
-| Database | MongoDB Atlas, Mongoose |
-| API | REST |
-| Development tools | VS Code, Git, npm |
+~~~powershell
+Set-Location backend
+npm ci
+npm start
+~~~
 
-## Project structure
+3. In terminal two run the commands below. The local API defaults to http://localhost:5000. If you change that address, copy .env.example to .env at the root, adjust VITE_API_URL and restart Vite.
 
-```text
-spliteasy/
-├── backend/
-│   ├── models/
-│   │   └── Expense.js
-│   ├── routes/
-│   │   └── expenseRoutes.js
-│   ├── server.js
-│   ├── package.json
-│   └── .env              # Create locally; do not commit
-├── public/
-├── src/
-│   ├── components/
-│   ├── utils/
-│   ├── App.jsx
-│   └── App.css
-├── .gitignore
-├── index.html
-├── package.json
-└── vite.config.js
-```
+~~~powershell
+npm ci
+npm test
+npm run dev -- --port 5173 --strictPort
+~~~
 
-The exact component list may evolve as the project is developed.
+Open http://localhost:5173 and check http://localhost:5000/api/health. The health route returns HTTP 200 and {"status":"ok"} while connected. Run npm run build at the root for a production build. Do not run the legacy expense migration as a setup step.
 
-## Prerequisites
+## Try the sample
 
-Install:
-- Node.js (LTS recommended)
-- npm (included with Node.js)
-- Git
-- A MongoDB Atlas cluster and database user
+Register a test account with display name Aman. Create Weekend trip, then add Riya and Karan as manual members. Record Dinner for ₹900 paid by Aman and Snacks for ₹300 paid by Riya. Each person owes a share of ₹400. Karan pays Aman ₹400 and Riya pays Aman ₹100. A new group with no expenses shows All settled.
 
-## Setup
+## Screenshots from a local test run
 
-### 1. Clone the repository
+![Dashboard](docs/dashboard.png)
+![Balances and payments](docs/settlements.png)
+[Mobile Settle Up](docs/mobile.png)
 
-After publishing this project to GitHub, clone it with:
+## Design and access
 
-```bash
-git clone <your-github-repository-url>
-cd spliteasy
-```
+- JWT sessions last one hour. The browser stores the token in session storage. Users see groups they belong to. Admins can add and archive manual participants and invite registered accounts. Invitations appear under My groups after refresh. There is no outbound email service. Link invitations are available through the existing API.
+- Group members can add, edit and delete shared expenses. Search, date filters, CSV export, a browser-local monthly budget and category analytics are included.
+- GET /api/groups/:id/settlements requires a Bearer token and membership. It returns total, average share, individual balances, payments and the group's dashboard data in rupees. The server uses integer paise, allocates any remaining paise in roster order and repeatedly matches the largest debtor and creditor. The displayed average can differ from individual shares by one paisa.
+- Splits apply to the current roster, including registered members and active manual participants. Changing membership recalculates past shares. Expenses store payer names. A historical payer stays in the split until their expenses are reassigned. Use distinct display names and check older groups before relying on results. The app labels duplicate names with a suffix. There is no automatic conversion of guests to registered users.
+- Mark as Paid is a temporary checklist. It resets on refresh, group changes or ledger updates and does not transfer money or change balances. The monthly budget is local to this browser and group.
+- npm test runs six server tests and the original eight client utility tests. The UI uses the server's calculation. The older client utility returns paise and is retained for regression testing only.
 
-### 2. Install frontend dependencies
+## Deployment checklist
 
-From the project root:
+1. Commit the extracted project contents in the repo root, including both package-lock files, both .env.example files and docs. Verify neither .env is tracked. Preserve your original local work in a backup or branch before replacing it.
+2. On Render create a Node web service with root backend, build npm ci, start npm start, health path /api/health. Set MONGO_URI, JWT_SECRET, NODE_ENV=production and CLIENT_URL to the exact Vercel origin. Use the service-provided port. Allow the service's outbound addresses in Atlas and use a dedicated database user.
+3. On Vercel select the repo root and Vite, build npm run build, output dist. Set VITE_API_URL to the Render origin without /api. Redeploy after changing build variables. Update CLIENT_URL on Render to match your final production URL. Only that origin is configured for browser CORS.
+4. Confirm /api/health, login, a new group, two accounts, CRUD and the sample payments on the hosted site. A sleeping free backend can take about a minute to wake up.
+5. Replace the pending links above. Submit the Vercel link, Render /api/health link and GitHub repository URL using the form in the Week 4 email.
 
-```bash
-npm install
-```
-
-### 3. Install backend dependencies
-
-```bash
-cd backend
-npm install
-```
-
-### 4. Configure environment variables
-
-Create `backend/.env` locally:
-
-```env
-MONGO_URI=mongodb+srv://<database-user>:<URL-encoded-password>@<cluster-host>/spliteasy?retryWrites=true&w=majority
-PORT=5000
-```
-
-Replace the placeholders with your own MongoDB Atlas details. Never commit this file or publish its contents.
-
-If the project includes a backend `.env.example`, copy it to `.env` and fill in your local values.
-
-### 5. Start the backend
-
-From the `backend` folder:
-
-```bash
-node server.js
-```
-
-The server should report a successful MongoDB connection and listen on port `5000`.
-
-### 6. Start the frontend
-
-Open a second terminal at the project root:
-
-```bash
-npm run dev
-```
-
-Open the local URL printed by Vite, commonly:
-
-```text
-http://localhost:5173/
-```
-
-Keep both frontend and backend terminals running while using the app.
-
-## API endpoints
-
-Base URL: `http://localhost:5000/api/expenses`
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/expenses` | Retrieve expenses |
-| POST | `/api/expenses` | Create an expense |
-| PUT | `/api/expenses/:id` | Update an expense |
-| DELETE | `/api/expenses/:id` | Delete an expense |
-
-The API uses MongoDB ObjectIds for stored expense records. Refer to `backend/routes/expenseRoutes.js` for the current request validation and response format.
-
-## Data persistence notes
-
-- Expenses are stored in MongoDB Atlas through the backend API.
-- Theme, group members, settlement state, and monthly budget have been stored in browser localStorage in the current implementation; check the latest source before relying on this list.
-- localStorage is specific to a browser profile and origin. It does not automatically synchronize across different devices or different users.
-- The current expense API should not be assumed to provide private per-user or per-group data isolation unless authentication and ownership checks are added.
-
-## Manual testing completed
-
-The following checks were reported as successful during development:
-
-- MongoDB connection established
-- Add expense
-- Edit expense and retain changes after refresh
-- Delete expense and retain deletion after refresh
-- Analytics refresh after backend connectivity was restored
-- Dashboard monthly summary display
-- Settlement marked Paid and retained after refresh in the same browser
-- Expenses visible in two tabs after refresh
-- Expense created in one tab appeared in the other after refresh
-- Expense deleted in one tab disappeared from the other after refresh
-
-These are manual development checks, not a formal automated test suite.
-
-## Security
-
-- Do not commit `.env` files, MongoDB credentials, API keys, or access tokens.
-- Keep `backend/.env` local.
-- Use environment variables in deployment platforms.
-- If a database password is exposed, rotate it in MongoDB Atlas.
-- Review `git status` before every commit.
-
-## Roadmap
-
-- Persist group members, settlements, and budgets in MongoDB.
-- Add authentication and user/group ownership.
-- Add backend and frontend automated tests.
-- Improve API validation and error handling.
-- Deploy the frontend and backend.
-- Add screenshots and a live demo link.
-
-## Screenshots
-
-Add screenshots of the real running application here, for example:
-
-```text
-screenshots/
-├── dashboard.png
-├── expenses.png
-└── analytics.png
-```
-
-Then embed them in this README:
-
-```markdown
-![SplitEasy Dashboard](screenshots/dashboard.png)
-```
-
-## Author
-
-Add your preferred name and GitHub profile link here.
-
----
-
-Built as a full-stack learning project to practice React, REST APIs, Node.js, Express, MongoDB, and Git.
+See [demo guide](docs/DEMO.md) for the walkthrough.

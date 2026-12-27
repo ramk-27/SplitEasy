@@ -1,18 +1,16 @@
 
 import React from "react";
-import { calculateSettlements } from "../utils/settlementUtils";
+
 
 function SettlementManagement({
-  members = [],
+  settlements, share, members = [],
   expenses = [],
   paidSettlements = [],
   setPaidSettlements
 }) {
 
-  const settlements = calculateSettlements(members, expenses);
-
   const formatAmount = (amount) =>
-    (amount / 100).toLocaleString("en-IN", {
+    (amount).toLocaleString("en-IN", {
       style: "currency",
       currency: "INR",
       minimumFractionDigits: 2
@@ -43,10 +41,10 @@ function SettlementManagement({
   return (
     <section className="settlement-section">
 
-      <h2>Settlement Management</h2>
+      <h2>Settle Up</h2>
 
       <p className="settlement-subtitle">
-        Manage payments between group members.
+        Average share ₹{share.toFixed(2)}. Paid marks are private reminders and reset when group data reloads.
       </p>
 
       <div className="settlement-summary">
@@ -58,7 +56,7 @@ function SettlementManagement({
 
         <div className="settlement-summary-card">
           <h3>{completed.length}</h3>
-          <p>Completed Settlements</p>
+          <p>Marked paid</p>
         </div>
 
       </div>
@@ -70,7 +68,7 @@ function SettlementManagement({
       {pending.length === 0 ? (
 
         <p className="no-settlements">
-          No pending settlements.
+          All settled!
         </p>
 
       ) : (

@@ -49,11 +49,30 @@ const expenseSchema = new mongoose.Schema(
     clientId: {
       type: Number,
       default: null
+    },
+
+    group: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Group",
+      required: true,
+      immutable: true
+    },
+
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      immutable: true
     }
   },
   {
     timestamps: true
   }
 );
+
+expenseSchema.index({
+  group: 1,
+  createdAt: -1
+});
 
 module.exports = mongoose.model("Expense", expenseSchema);

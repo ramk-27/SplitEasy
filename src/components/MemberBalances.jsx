@@ -1,37 +1,12 @@
 
 import React from "react";
 
-function MemberBalances({ members = [], expenses = [] }) {
-
-  const balances = {};
-
-  // Initialize balances
-  members.forEach((member) => {
-    balances[member] = 0;
-  });
-
-  // Calculate balances
-  expenses.forEach((expense) => {
-
-    const amount = Math.round(Number(expense.amount) * 100);
-
-    if (!Number.isFinite(amount) || amount <= 0) return;
-    if (members.length === 0) return;
-    if (!Object.hasOwn(balances, expense.paidBy)) return;
-
-    const share = Math.floor(amount / members.length);
-    const remainder = amount % members.length;
-
-    balances[expense.paidBy] += amount;
-
-    members.forEach((member, index) => {
-      balances[member] -=
-        share + (index < remainder ? 1 : 0);
-    });
-  });
+function MemberBalances({ rows }) {
+  const members = rows.map(row=>row.name);
+  const balances = Object.fromEntries(rows.map(row=>[row.name,row.balance]));
 
   const formatAmount = (amount) =>
-    (Math.abs(amount) / 100).toLocaleString("en-IN", {
+    (Math.abs(amount)).toLocaleString("en-IN", {
       style: "currency",
       currency: "INR",
       minimumFractionDigits: 2

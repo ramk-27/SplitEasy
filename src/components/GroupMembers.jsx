@@ -1,123 +1,29 @@
-
-import React, { useState } from "react";
-
-function GroupMembers({ members, setMembers }) {
-  const [newMember, setNewMember] = useState("");
-  const [error, setError] = useState("");
-
-  const avatarColors = [
-    "avatar-green",
-    "avatar-blue",
-    "avatar-purple",
-    "avatar-orange",
-    "avatar-pink",
-    "avatar-cyan"
-  ];
-
-  function addMember() {
-    const name = newMember.trim();
-
-    if (!name) {
-      setError("Please enter a member name.");
-      return;
+import React,{useState} from 'react';
+export default function GroupMembers({ledger,change,busy,admin}){
+  const [notice,setNotice]=useState('');
+  async function submit(e){
+    e.preventDefault();
+    const form=e.currentTarget;
+    const invite=form.elements.contact.type==='email';
+    const value=form.elements.contact.value.trim();
+    setNotice('');
+    if(await change(invite?'/invitations':'/participants','POST',invite?{email:value}:{name:value})){
+      form.reset();setNotice(invite?'Invitation sent. Ask them to refresh My groups.':'Member added.');
     }
-
-    const alreadyExists = members.some(
-      member => member.toLowerCase() === name.toLowerCase()
-    );
-
-    if (alreadyExists) {
-      setError("This member already exists.");
-      return;
-    }
-
-    setMembers(prevMembers => [...prevMembers, name]);
-    setNewMember("");
-    setError("");
   }
-
-  function removeMember(name) {
-    setMembers(prevMembers =>
-      prevMembers.filter(member => member !== name)
-    );
-  }
-
-  return (
-    <section className="members-section">
-
-      <div className="members-header">
-        <div>
-          <h2>Group Members ({members.length})</h2>
-          <p className="members-subtitle">
-            Manage people in your expense group
-          </p>
-        </div>
-
-        <span className="members-count">
-          {members.length} Members
-        </span>
-      </div>
-
-      <div className="add-member">
-
-        <input
-          type="text"
-          placeholder="Enter member name"
-          value={newMember}
-          onChange={(e) => {
-            setNewMember(e.target.value);
-            setError("");
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") addMember();
-          }}
-        />
-
-        <button onClick={addMember} type="button">
-          + Add Member
-        </button>
-
-      </div>
-
-      {error && (
-        <p className="error-message">{error}</p>
-      )}
-
-      <div className="members-list">
-
-        {members.map((member, index) => (
-          <div className="member-card" key={member}>
-
-            <div
-              className={`avatar ${
-                avatarColors[index % avatarColors.length]
-              }`}
-            >
-              {member.charAt(0).toUpperCase()}
-            </div>
-
-            <div className="member-info">
-              <strong>{member}</strong>
-              <span>Group Member</span>
-            </div>
-
-            <button
-              className="remove-btn"
-              onClick={() => removeMember(member)}
-              aria-label={`Remove ${member}`}
-              title={`Remove ${member}`}
-              type="button"
-            >
-              ×
-            </button>
-
-          </div>
-        ))}
-
-      </div>
-
-    </section>
-  );
+  return <section className="members-section">
+    <h2>Group members ({ledger.people.length})</h2>
+    <p className="members-subtitle">All expenses are split across the current list. Adding or archiving people recalculates past shares.</p>
+    {admin && <>
+      <form className="add-member" onSubmit={submit}><input name="contact" required maxLength={100} placeholder="Enter member name" aria-label="Manual member name"/><button disabled={busy}>Add member</button></form>
+      <form className="add-member" onSubmit={submit}><input name="contact" required type="email" placeholder="Registered account email" aria-label="Registered account email"/><button disabled={busy}>Invite to group</button></form>
+    </>}
+    <p role="status">{notice}</p>
+    <div className="members-list">{ledger.people.map(p=><div className="member-card" key={p.name}>
+      <div className="avatar avatar-green">{p.name[0].toUpperCase()}</div>
+      <div className="member-info"><strong>{p.name}</strong><span>{p.type==='historical'?'Previous payer · edit expenses to reassign':p.type}</span></div>
+      {admin && p.type==='manual' && <button className="mini" disabled={busy || ledger.expenses.some(e=>e.paidBy===p.name)} title="Reassign their expenses before archiving" onClick={()=>window.confirm('Archive '+p.name+' and recalculate shares?')&&change('/participants/'+p.id+'/archive','PATCH')}>Archive</button>}
+    </div>)}</div>
+    {admin && ledger.archived.map(p=><button className="mini" disabled={busy} key={p.id} onClick={()=>change('/participants/'+p.id+'/restore','PATCH')}>Restore {p.name}</button>)}
+  </section>
 }
-
-export default GroupMembers;

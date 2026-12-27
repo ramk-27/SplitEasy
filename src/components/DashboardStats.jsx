@@ -1,9 +1,9 @@
 
 import React from "react";
-import { calculateSettlements } from "../utils/settlementUtils";
+
 
 function DashboardStats({
-  members = [],
+  settlements, share, members = [],
   expenses = [],
   paidSettlements = [],
   monthlySpent = 0
@@ -32,11 +32,6 @@ function DashboardStats({
     (total, expense) =>
       total + (Number(expense.amount) || 0),
     0
-  );
-
-  const settlements = calculateSettlements(
-    members,
-    expenses
   );
 
   const pendingSettlements = settlements.filter(
@@ -77,7 +72,7 @@ function DashboardStats({
       footer: "Awaiting settlement"
     },
     {
-      title: "Completed Settlements",
+      title: "Marked paid",
       value: completedSettlements.length,
       icon: "✅",
       color: "purple",

@@ -21,7 +21,7 @@ function Sidebar({ theme, onToggleTheme }) {
 
         <a href="#groups" className="sidebar-link">
           <span className="nav-icon">👥</span>
-          <span>My Groups</span>
+          <span>Members</span>
         </a>
 
         <a href="#expenses" className="sidebar-link">
@@ -36,7 +36,7 @@ function Sidebar({ theme, onToggleTheme }) {
 
         <a href="#settlements" className="sidebar-link">
           <span className="nav-icon">✓</span>
-          <span>Settlements</span>
+          <span>Settle Up</span>
         </a>
 
       </nav>
@@ -58,20 +58,6 @@ function Sidebar({ theme, onToggleTheme }) {
             {theme === "dark" ? "Light Mode" : "Dark Mode"}
           </span>
         </button>
-
-        <a href="#" className="sidebar-link">
-          <span className="nav-icon">⚙</span>
-          <span>Settings</span>
-        </a>
-
-        <div className="sidebar-footer">
-          <div className="profile-avatar">U</div>
-
-          <div className="profile-info">
-            <strong>My Account</strong>
-            <span>Personal Workspace</span>
-          </div>
-        </div>
 
       </div>
     </aside>

@@ -3860,3 +3860,30 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
 }
+.entry { min-height:100dvh; display:grid; place-items:center; padding:24px; background:linear-gradient(135deg,#092531,#154850); color:#173746 }
+.entry-panel { width:min(460px,100%); background:white; padding:clamp(20px,5vw,38px); border-radius:20px; box-shadow:0 20px 70px #02191f4d; min-width:0 }
+.entry-top,.workspace-bar,.workspace-bar div,.group-choice {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.entry-top strong {color:#007765;font-size:21px}
+.entry h1 {font-size:30px;margin:26px 0 8px}
+.entry p {line-height:1.5;color:#48616c}
+.entry label {display:block;margin:20px 0;font-weight:600;font-size:14px}
+.entry input {display:block;width:100%;margin-top:8px;padding:13px 12px;border:1px solid #97aeb6;border-radius:9px;font-size:16px}
+.entry button,.workspace-bar button,.workspace-bar a,.mini,.feedback button {background:#087769;color:white;border:0;padding:11px 15px;font:600 14px Arial;border-radius:9px;cursor:pointer;text-decoration:none}
+.entry form button {width:100%;padding:14px;margin-bottom:12px}
+.entry .group-choice {background:#e6f6f2;color:#07564d;width:100%;margin:10px 0;text-align:left;overflow-wrap:anywhere}
+.entry .text-action {background:transparent;color:#08695d;padding:14px 0}
+.entry [role=alert] {color:#a62828}
+.invite-row button,.mini {margin:7px 5px 0 0}
+.workspace-bar h1,.member-info strong {overflow-wrap:anywhere}
+.workspace-bar a {background:#99f6e4;color:#092d31}
+.feedback {position:fixed;bottom:15px;right:16px;max-width:90vw;background:#fff4e4;color:#693415;padding:15px;border:1px solid #dfb07e;z-index:9999;border-radius:12px}
+button:disabled {opacity:.55;cursor:default}
+.entry button:hover,.mini:hover,.workspace-bar button:hover {filter:brightness(.92)}
+@media(max-width:680px){
+ .workspace-bar div {gap:5px}
+ .workspace-bar button,.workspace-bar a {padding:10px;font-size:13px}
+ .members-list,.stats-container,.monthly-summary-grid {grid-template-columns:minmax(0,1fr)!important}
+ .add-member {display:flex;flex-direction:column}
+ .add-member input,.add-member button {width:100%;min-width:0}
+ .member-card {flex-wrap:wrap}
+}

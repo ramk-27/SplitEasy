@@ -1,23 +1,8 @@
-
-# Dependencies
 node_modules/
-backend/node_modules/
-
-# Environment variables and secrets
+dist/
 .env
 .env.*
 !.env.example
-backend/.env
-backend/.env.*
-
-# Build output
-dist/
-backend/dist/
-
-# Logs
 *.log
-npm-debug.log*
-
-# Operating system and editor files
+.vercel/
 .DS_Store
-.vscode/

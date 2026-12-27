@@ -3,12 +3,12 @@ import React, { useState, useEffect } from "react";
 
 function ExpenseForm({
   members,
-  onAddExpense,
+  onAddExpense, busy,
   editingExpense,
   onUpdateExpense,
   onCancelEdit
 }) {
-  const today = new Date().toLocaleDateString("en-CA");
+  const today = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
@@ -90,7 +90,7 @@ function ExpenseForm({
   }
 
   // Submit expense
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!validateForm()) return;
@@ -105,15 +105,15 @@ function ExpenseForm({
     };
 
     if (editingExpense) {
-      onUpdateExpense({
+      if (!await onUpdateExpense({
         id: editingExpense.id,
         ...expenseData
-      });
+      })) return;
     } else {
-      onAddExpense({
+      if (!await onAddExpense({
         id: Date.now(),
         ...expenseData
-      });
+      })) return;
     }
 
     resetForm();
@@ -141,7 +141,7 @@ function ExpenseForm({
         <div className="form-field">
           <input
             type="text"
-            placeholder="Expense description"
+            aria-label="Expense description" placeholder="Expense description"
             value={description}
             onChange={(e) => {
               setDescription(e.target.value);
@@ -161,7 +161,7 @@ function ExpenseForm({
         <div className="form-field">
           <input
             type="number"
-            placeholder="Amount"
+            aria-label="Amount" placeholder="Amount"
             min="0.01"
             step="0.01"
             value={amount}
@@ -204,7 +204,7 @@ function ExpenseForm({
 
         {/* Payer */}
         <div className="form-field">
-          <select
+          <select aria-label="Payer"
             value={paidBy}
             onChange={(e) => {
               setPaidBy(e.target.value);
@@ -230,7 +230,7 @@ function ExpenseForm({
 
         {/* Category */}
         <div className="form-field">
-          <select
+          <select aria-label="Category"
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
@@ -276,7 +276,7 @@ function ExpenseForm({
         {/* Buttons */}
         <div className="expense-form-buttons">
 
-          <button type="submit" className="submit-expense-btn">
+          <button disabled={busy} type="submit" className="submit-expense-btn">
             {editingExpense ? "Save Changes" : "Add Expense"}
           </button>
 
